@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="kk" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Қ.Әбдіқадыров. “Қажымұқан” хикаяты</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cinematic: ['"Cormorant Garamond"', 'serif'],
+                        body: ['"Montserrat"', 'sans-serif'],
+                    },
+                    colors: {
+                        cinematic: {
+                            black: '#0a0a0a',
+                            dark: '#141414',
+                            gold: '#cda85a',
+                            light: '#f4f4f4',
+                            red: '#8b0000'
+                        }
+                    },
+                    backgroundImage: {
+                        'hero-pattern': "linear-gradient(to bottom, rgba(10, 10, 10, 0.3), rgba(10, 10, 10, 1)), url('https://mediabase.kz/get/image/25939/large/img.webp')",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Жалпы стильдер */
+        body { background-color: #0a0a0a; color: #f4f4f4; overflow-x: hidden; }
+        
+        /* Флеш-карталар (3D айналу) */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d { transform-style: preserve-3d; }
+        .backface-hidden { backface-visibility: hidden; }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .flashcard-inner { transition: transform 0.6s; }
+        .flashcard:hover .flashcard-inner { transform: rotateY(180deg); }
+
+        /* TED Панельдері (CSS талаптары бойынша) */
+        .ted-container {
+            display: flex;
+            height: 500px;
+            width: 100%;
+            gap: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .ted-panel {
+            flex: 1;
+            background: #141414;
+            border: 1px solid #333;
+            transition: flex 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+            cursor: pointer;
+            display: flex;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        .ted-panel.active {
+            flex: 6; /* Ашық күйінде үлкейеді */
+            cursor: default;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+            border-color: #cda85a;
+        }
+        
+        /* Жабық күйі: Тақырып түзу, ортада емес, бойымен */
+        .panel-header {
+            width: 60px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f0f0f;
+            border-right: 1px solid #222;
+        }
+        .ted-panel.active .panel-header {
+            background: #cda85a;
+            color: #000;
+        }
+        .panel-title {
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            white-space: nowrap;
+            font-size: 1.25rem;
+            font-weight: 700;
+            font-family: 'Cormorant Garamond', serif;
+            letter-spacing: 2px;
+            color: #cda85a;
+            transition: color 0.3s;
+        }
+        .ted-panel.active .panel-title {
+            color: #0a0a0a;
+        }
+
+        /* Ашық күйі: Мазмұн қысылмайды */
+        .panel-content-wrapper {
+            flex-grow: 1;
+            overflow-y: auto;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            display: none;
+        }
+        .ted-panel.active .panel-content-wrapper {
+            opacity: 1;
+            display: block;
+            transition-delay: 0.3s; /* Ашылған соң мәтін шығады */
+        }
+        .panel-content {
+            min-width: 450px; /* ТАЛАП: Мазмұнға min-width берілді */
+            padding: 2.5rem;
+        }
+
+        /* Тест стильдері */
+        .drag-item {
+            cursor: grab;
+            transition: background 0.2s;
+        }
+        .drag-item:active { cursor: grabbing; }
+        .drag-item.dragging { opacity: 0.5; background: #cda85a; color: black; }
+        
+        /* Кинематографиялық скролл */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0a0a0a; }
+        ::-webkit-scrollbar-thumb { background: #cda85a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #b08d45; }
+        
+        .epic-border {
+            position: relative;
+        }
+        .epic-border::before, .epic-border::after {
+            content: ''; position: absolute; width: 40px; height: 40px; border: 2px solid #cda85a; transition: all 0.3s;
+        }
+        .epic-border::before { top: -10px; left: -10px; border-right: none; border-bottom: none; }
+        .epic-border::after { bottom: -10px; right: -10px; border-left: none; border-top: none; }
+        .epic-border:hover::before { top: -15px; left: -15px; width: 50px; height: 50px;}
+        .epic-border:hover::after { bottom: -15px; right: -15px; width: 50px; height: 50px;}
+    </style>
+</head>
+<body class="font-body text-cinematic-light antialiased">
+
+    <!-- Навигация -->
+    <nav class="fixed w-full z-50 bg-cinematic-black/90 backdrop-blur-sm border-b border-white/10 px-6 py-4">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="font-cinematic text-2xl font-bold text-cinematic-gold tracking-widest uppercase">Қажымұқан</h1>
+            <ul class="flex space-x-6 text-sm font-medium hidden md:flex">
+                <li><a href="#hero" class="hover:text-cinematic-gold transition-colors">Басты бет</a></li>
+                <li><a href="#characters" class="hover:text-cinematic-gold transition-colors">Кейіпкерлер</a></li>
+                <li><a href="#ted" class="hover:text-cinematic-gold transition-colors">TED Талқы</a></li>
+                <li><a href="#quiz" class="hover:text-cinematic-gold transition-colors">Сынақ</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 1-БӨЛІМ: БАСТЫ БЕТ -->
+    <section id="hero" class="relative h-screen flex items-center justify-center bg-hero-pattern bg-cover bg-center bg-no-repeat bg-fixed">
+        <div class="absolute inset-0 bg-gradient-to-t from-cinematic-black via-cinematic-black/50 to-transparent"></div>
+        <div class="relative z-10 text-center max-w-4xl px-4 mt-20">
+            <p class="text-cinematic-gold font-semibold tracking-[0.3em] uppercase mb-4 text-sm md:text-base">Қалмақан Әбдіқадыров</p>
+            <h1 class="font-cinematic text-6xl md:text-8xl font-bold mb-6 drop-shadow-[0_5px_5px_rgba(0,0,0,0.8)]">
+                «Қажымұқан» хикаяты
+            </h1>
+            <div class="w-24 h-1 bg-cinematic-gold mx-auto mb-8 rounded"></div>
+            <p class="text-lg md:text-2xl text-gray-300 font-light leading-relaxed mb-10 drop-shadow-md">
+                «Отыз пұт май құйып қатырған кеспекті он адам жабылып, орнынан қозғалта алмады... Бала еңкейе беріп, кеспекті иығымен қағып жіберді...» <br>
+                <span class="text-sm mt-4 block italic text-gray-400">Ұлт мақтанышы, қазақтан шыққан тұңғыш кәсіпқой балуанның балалық шағы мен алып күшінің оянуы туралы тарихи драма.</span>
+            </p>
+            <a href="#characters" class="inline-block border border-cinematic-gold text-cinematic-gold hover:bg-cinematic-gold hover:text-cinematic-black transition-all duration-300 px-8 py-3 text-lg font-bold tracking-wider uppercase">
+                Хикаятқа ену
+            </a>
+        </div>
+    </section>
+
+    <!-- 2-БӨЛІМ: КЕЙІПКЕРЛЕР ӘЛЕМІ -->
+    <section id="characters" class="py-24 bg-cinematic-black relative border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-cinematic text-4xl md:text-5xl font-bold text-cinematic-gold mb-4">Кейіпкерлер әлемі</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Картаның үстіне барыңыз. Арғы бетінде кейіпкердің бейнесі мен шығармадағы рөлі анықталады.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Карта 1 -->
+                <div class="flashcard h-96 perspective-1000 cursor-pointer group">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d shadow-2xl">
+                        <div class="absolute inset-0 backface-hidden flex flex-col items-center justify-center bg-cinematic-dark border border-white/10 rounded-xl p-6">
+                            <div class="w-20 h-20 rounded-full bg-cinematic-gold/20 flex items-center justify-center mb-6">
+                                <svg class="w-10 h-10 text-cinematic-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+                            </div>
+                            <h3 class="font-cinematic text-3xl font-bold text-white text-center">Мұқан<br>(Қажымұқан)</h3>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center bg-gradient-to-br from-cinematic-gold to-yellow-700 text-cinematic-black rounded-xl p-6 text-center">
+                            <h3 class="font-cinematic text-2xl font-bold mb-2">Алып күш иесі</h3>
+                            <div class="w-12 h-px bg-black/50 mx-auto mb-4"></div>
+                            <p class="font-medium text-sm">16-18 жастағы жасөспірім. Бойы жиырма кез, салмағы 200 қадақ. Отыз пұт кеспекті жеп-жеңіл көтеріп, боранда шананы өлі атымен қоса сүйреп келген қазақтың балуан ұлы.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карта 2 -->
+                <div class="flashcard h-96 perspective-1000 cursor-pointer group">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d shadow-2xl">
+                        <div class="absolute inset-0 backface-hidden flex flex-col items-center justify-center bg-cinematic-dark border border-white/10 rounded-xl p-6">
+                            <div class="w-20 h-20 rounded-full bg-cinematic-gold/20 flex items-center justify-center mb-6">
+                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            </div>
+                            <h3 class="font-cinematic text-3xl font-bold text-white text-center">Орлий<br>Масликов</h3>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center bg-gray-200 text-cinematic-black rounded-xl p-6 text-center">
+                            <h3 class="font-cinematic text-2xl font-bold mb-2">Кіреші бай</h3>
+                            <div class="w-12 h-px bg-black/50 mx-auto mb-4"></div>
+                            <p class="font-medium text-sm">Алпыс пар ат-шана жұмсайтын дәулетті адам. Мұқанның күшін байқап, оны өзіне айына 1 сом 80 тиынға жалшылыққа алады. Пайдакүнем, бірақ баланың күшін мойындаған қожайын.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карта 3 -->
+                <div class="flashcard h-96 perspective-1000 cursor-pointer group">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d shadow-2xl">
+                        <div class="absolute inset-0 backface-hidden flex flex-col items-center justify-center bg-cinematic-dark border border-white/10 rounded-xl p-6">
+                            <div class="w-20 h-20 rounded-full bg-cinematic-gold/20 flex items-center justify-center mb-6">
+                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                            </div>
+                            <h3 class="font-cinematic text-3xl font-bold text-white text-center">Иван<br>Ногич</h3>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center bg-gray-200 text-cinematic-black rounded-xl p-6 text-center">
+                            <h3 class="font-cinematic text-2xl font-bold mb-2">Қойма иесі</h3>
+                            <div class="w-12 h-px bg-black/50 mx-auto mb-4"></div>
+                            <p class="font-medium text-sm">Қызылжар қаласындағы үлкен сарай мен сауда қоймасының иесі. Мұқан ең алғаш оның ауласында қар күреуге жалданған.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Карта 4 -->
+                <div class="flashcard h-96 perspective-1000 cursor-pointer group">
+                    <div class="flashcard-inner relative w-full h-full transform-style-3d shadow-2xl">
+                        <div class="absolute inset-0 backface-hidden flex flex-col items-center justify-center bg-cinematic-dark border border-white/10 rounded-xl p-6">
+                            <div class="w-20 h-20 rounded-full bg-cinematic-gold/20 flex items-center justify-center mb-6">
+                                <svg class="w-10 h-10 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                            </div>
+                            <h3 class="font-cinematic text-3xl font-bold text-white text-center">Жұмысшылар<br>& Жалшылар</h3>
+                        </div>
+                        <div class="absolute inset-0 backface-hidden rotate-y-180 flex flex-col items-center justify-center bg-gray-200 text-cinematic-black rounded-xl p-6 text-center">
+                            <h3 class="font-cinematic text-2xl font-bold mb-2">Халық бейнесі</h3>
+                            <div class="w-12 h-px bg-black/50 mx-auto mb-4"></div>
+                            <p class="font-medium text-sm">Қара жұмысқа жегілген, аяз бен боранда машақат шеккен халық өкілдері. Олар Мұқанның күшіне қайран қалып, оны "пері ме, дию ма" деп таңғалады.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3-БӨЛІМ: TED ТАЛҚЫСЫ -->
+    <section id="ted" class="py-24 bg-[#050505] relative">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="font-cinematic text-4xl md:text-5xl font-bold text-cinematic-gold mb-4 uppercase tracking-wider">TED Талқысы</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Панельдерді басып, Мұқанның өміріндегі өзекті мәселелер мен сұрақтарға жауап іздеңіз.</p>
+            </div>
+
+            <!-- TED Accordion Container -->
+            <div class="ted-container shadow-2xl">
+                
+                <!-- Панель 1 -->
+                <div class="ted-panel active" onclick="toggleTedPanel(this)">
+                    <div class="panel-header">
+                        <span class="panel-title">1. Мәселе</span>
+                    </div>
+                    <div class="panel-content-wrapper">
+                        <div class="panel-content">
+                            <span class="text-cinematic-gold font-bold tracking-widest text-sm uppercase mb-2 block">Сөйлеу & Талқылау</span>
+                            <h3 class="font-cinematic text-3xl font-bold mb-4 text-white">Жастай жегілген бейнет</h3>
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                <strong>Сұрақ:</strong> Он алты жастағы Мұқанның Қызылжар қаласына келіп, сақылдаған сары аязда қара жұмыс істеуіне не түрткі болды?
+                            </p>
+                            <div class="answer-section hidden bg-white/5 border border-white/10 p-4 rounded text-gray-400 text-sm">
+                                <strong>Мәтінге сілтеме:</strong> «Уәделескен он бес тиынды әкел. Мен бай кісі емеспін... Жетпіс тиынды ауылдағы тарығып отырған әжеме жіберем». Бұл ұлттық мүдде мен отбасы алдындағы жауапкершіліктің ерте оянуын көрсетеді.
+                            </div>
+                            <button type="button" class="reveal-btn mt-4 inline-block border border-cinematic-gold text-cinematic-gold hover:bg-cinematic-gold hover:text-cinematic-black transition-all duration-300 px-6 py-2 text-sm font-bold uppercase" onclick="revealAnswer(this, event)">
+                                Жауапты көру
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель 2 -->
+                <div class="ted-panel" onclick="toggleTedPanel(this)">
+                    <div class="panel-header">
+                        <span class="panel-title">2. Сұрақ</span>
+                    </div>
+                    <div class="panel-content-wrapper">
+                        <div class="panel-content">
+                            <span class="text-cinematic-gold font-bold tracking-widest text-sm uppercase mb-2 block">Сұраққа Жауап</span>
+                            <h3 class="font-cinematic text-3xl font-bold mb-4 text-white">Күш пен Қанау</h3>
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                <strong>Сұрақ:</strong> Бай Масликов Мұқанды жұмысқа алғанда адамгершілік танытты ма, әлде тек өз пайдасын ойлады ма?
+                            </p>
+                            <div class="answer-section hidden bg-white/5 border border-white/10 p-4 rounded text-gray-400 text-sm">
+                                <strong>Ой тастау:</strong> «Ол реті келгенде жиырма кісінің жұмысын істейді... Оған үсіген картоп пен Есілдің сасыған шабағы жетпей ме?» деген диалог қоғамдағы теңсіздік пен дарынды адамдардың еңбегін қанау мәселесін ашады.
+                            </div>
+                            <button type="button" class="reveal-btn mt-4 inline-block border border-cinematic-gold text-cinematic-gold hover:bg-cinematic-gold hover:text-cinematic-black transition-all duration-300 px-6 py-2 text-sm font-bold uppercase" onclick="revealAnswer(this, event)">
+                                Жауапты көру
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель 3 -->
+                <div class="ted-panel" onclick="toggleTedPanel(this)">
+                    <div class="panel-header">
+                        <span class="panel-title">3. Шешім</span>
+                    </div>
+                    <div class="panel-content-wrapper">
+                        <div class="panel-content">
+                            <span class="text-cinematic-gold font-bold tracking-widest text-sm uppercase mb-2 block">Мәселеге Жауап</span>
+                            <h3 class="font-cinematic text-3xl font-bold mb-4 text-white">Ерік-жігер мен Рух</h3>
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                <strong>Сұрақ:</strong> Ат құлап, шана үзілгенде Мұқанның шегінбей, өлі атты шанаға салып өзі сүйреуі нені білдіреді?
+                            </p>
+                            <div class="answer-section hidden bg-white/5 border border-white/10 p-4 rounded text-gray-400 text-sm">
+                                <strong>Рух:</strong> «Ат көтермесе, мені көтереді». Бұл жай ғана физикалық күш емес, қазақ рухының сынбауын, ешқандай табиғат немесе қоғамдық қиындыққа мойынсұнбауын бейнелейді.
+                            </div>
+                            <button type="button" class="reveal-btn mt-4 inline-block border border-cinematic-gold text-cinematic-gold hover:bg-cinematic-gold hover:text-cinematic-black transition-all duration-300 px-6 py-2 text-sm font-bold uppercase" onclick="revealAnswer(this, event)">
+                                Жауапты көру
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель 4 -->
+                <div class="ted-panel" onclick="toggleTedPanel(this)">
+                    <div class="panel-header">
+                        <span class="panel-title">4. Ұлттық Мүдде</span>
+                    </div>
+                    <div class="panel-content-wrapper">
+                        <div class="panel-content">
+                            <span class="text-cinematic-gold font-bold tracking-widest text-sm uppercase mb-2 block">Қорытынды Талқылау</span>
+                            <h3 class="font-cinematic text-3xl font-bold mb-4 text-white">Бүгінгі күнмен байланыс</h3>
+                            <p class="text-gray-300 text-lg leading-relaxed mb-6">
+                                <strong>Сұрақ:</strong> Қазіргі қоғамда Қажымұқан сияқты таланттар мен алып күш иелерін, жалпы жастарды қалай қолдап, ұлттық мүддеге бұруымыз қажет?
+                            </p>
+                            <div class="answer-section hidden bg-white/5 border border-white/10 p-4 rounded text-gray-400 text-sm">
+                                <strong>Жауап векторлары:</strong> Инвестиция, спорттық инфрақұрылым, әділ бағалау, талантты жастарға әлеуметтік жағдай жасау және оларды ұлттық қаһарман ретінде насихаттау.
+                            </div>
+                            <button type="button" class="reveal-btn mt-4 inline-block border border-cinematic-gold text-cinematic-gold hover:bg-cinematic-gold hover:text-cinematic-black transition-all duration-300 px-6 py-2 text-sm font-bold uppercase" onclick="revealAnswer(this, event)">
+                                Жауапты көру
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4-БӨЛІМ: 15 ТЕСТ -->
+    <section id="quiz" class="py-24 bg-cinematic-black relative border-t border-white/10">
+        <div class="max-w-4xl mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="font-cinematic text-4xl md:text-5xl font-bold text-cinematic-gold mb-4 uppercase">Танымдық Сынақ</h2>
+                <p class="text-gray-400">Мәтін бойынша 15 сұрақ. Әр түрлі форматтағы тапсырмаларды орындап, біліміңізді тексеріңіз.</p>
+            </div>
+
+            <form id="quizForm" class="space-y-12">
+                
+                <!-- 1. Ақиқат-жалған -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">1.</span> (Ақиқат/Жалған) Мұқан Масликовқа жылына 1 сом 80 тиынға жалданды.</h4>
+                    <div class="space-x-4">
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q1" value="false" class="form-radio text-cinematic-gold bg-black border-gray-600 focus:ring-cinematic-gold"><span class="ml-2">Жалған</span></label>
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q1" value="true" class="form-radio text-cinematic-gold bg-black border-gray-600 focus:ring-cinematic-gold"><span class="ml-2">Ақиқат</span></label>
+                    </div>
+                </div>
+
+                <!-- 2. Бір жауабы бар -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">2.</span> (Бір жауап) Мұқан қай облыс, қай болыстан келді?</h4>
+                    <div class="space-y-2">
+                        <label class="block cursor-pointer"><input type="radio" name="q2" value="1" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Ақмола облысы, Сарытерек болысы</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q2" value="2" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Торғай облысы, Қарасу болысы</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q2" value="3" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Семей облысы, Абай болысы</label>
+                    </div>
+                </div>
+
+                <!-- 3. Бірнеше жауабы бар -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">3.</span> (Бірнеше жауап) Отыз пұт май құйылған кеспекті көтере алмай жатқандар кімдер еді?</h4>
+                    <div class="space-y-2">
+                        <label class="block cursor-pointer"><input type="checkbox" name="q3" value="1" class="mr-2 text-cinematic-gold rounded focus:ring-cinematic-gold bg-black">Он адам</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q3" value="2" class="mr-2 text-cinematic-gold rounded focus:ring-cinematic-gold bg-black">Иван Ногичтің жалшылары</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q3" value="3" class="mr-2 text-cinematic-gold rounded focus:ring-cinematic-gold bg-black">Екі полицмейстер</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q3" value="4" class="mr-2 text-cinematic-gold rounded focus:ring-cinematic-gold bg-black">Масликовтың балалары</label>
+                    </div>
+                </div>
+
+                <!-- 4. Сөз қою -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">4.</span> (Сөз қою) Мұқанның әкесінің аты - ________.</h4>
+                    <input type="text" id="q4" class="w-full bg-black border border-gray-600 rounded px-4 py-2 text-white focus:outline-none focus:border-cinematic-gold" placeholder="Бұл жерге жазыңыз...">
+                </div>
+
+                <!-- 5. Сәйкестікке табу -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-4"><span class="text-cinematic-gold">5.</span> (Сәйкестендіру) Сөздердің иесін табыңыз.</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-gray-300">1. "Сен маған жігіт боласың, дұрыс па?"</div>
+                        <select id="q5_1" class="bg-black border border-gray-600 rounded px-2 py-1 focus:border-cinematic-gold outline-none">
+                            <option value="">Таңдаңыз...</option>
+                            <option value="mukan">Мұқан</option>
+                            <option value="maslikov">Масликов</option>
+                            <option value="kambashy">Қамбашы</option>
+                        </select>
+                        <div class="text-gray-300">2. "Жетпіс тиынды ауылдағы әжеме жіберем"</div>
+                        <select id="q5_2" class="bg-black border border-gray-600 rounded px-2 py-1 focus:border-cinematic-gold outline-none">
+                            <option value="">Таңдаңыз...</option>
+                            <option value="mukan">Мұқан</option>
+                            <option value="maslikov">Масликов</option>
+                            <option value="kambashy">Қамбашы</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 6. Ақиқат-жалған -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">6.</span> (Ақиқат/Жалған) Мұқан қасқырдан, аюдан қатты қорқады.</h4>
+                    <div class="space-x-4">
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q6" value="true" class="form-radio text-cinematic-gold bg-black border-gray-600"><span class="ml-2">Ақиқат</span></label>
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q6" value="false" class="form-radio text-cinematic-gold bg-black border-gray-600"><span class="ml-2">Жалған</span></label>
+                    </div>
+                </div>
+
+                <!-- 7. Позицияны ауыстыру (Сұрыптау) -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">7.</span> (Позицияны ауыстыру) Оқиға желісін дұрыс ретімен орналастырыңыз. <span class="text-sm text-gray-500 font-normal">(Блоктарды ұстап, жоғары-төмен сүйреңіз)</span></h4>
+                    <ul id="sortableList" class="space-y-2">
+                        <li draggable="true" class="drag-item bg-black border border-gray-700 p-3 rounded flex items-center justify-between" data-id="2">
+                            <span>Масликовқа жалдану</span> <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </li>
+                        <li draggable="true" class="drag-item bg-black border border-gray-700 p-3 rounded flex items-center justify-between" data-id="1">
+                            <span>Отыз пұт кеспекті домалату</span> <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </li>
+                        <li draggable="true" class="drag-item bg-black border border-gray-700 p-3 rounded flex items-center justify-between" data-id="4">
+                            <span>Аттың өлуі және шананы өзі сүйреуі</span> <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </li>
+                        <li draggable="true" class="drag-item bg-black border border-gray-700 p-3 rounded flex items-center justify-between" data-id="3">
+                            <span>Тышқаннан қорқып ұйықтай алмауы</span> <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 8. Ашық сұрақ -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">8.</span> (Ашық сұрақ) Қар астында қалған шөпті Мұқан қалай тез аршып алды? Мәтінге сүйеніп жазыңыз.</h4>
+                    <textarea id="q8" rows="3" class="w-full bg-black border border-gray-600 rounded px-4 py-2 text-white focus:outline-none focus:border-cinematic-gold resize-none"></textarea>
+                </div>
+
+                <!-- 9. Бір жауап -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">9.</span> (Бір жауап) Масликовтың үй іші Мұқанды кім деп атап кетті?</h4>
+                    <div class="space-y-2">
+                        <label class="block cursor-pointer"><input type="radio" name="q9" value="1" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Ванька</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q9" value="2" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Митька</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q9" value="3" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Степан</label>
+                    </div>
+                </div>
+
+                <!-- 10. Сөз қою -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">10.</span> (Сөз қою) Жұмысшылар кеспекті көтере алмай жатқанда, Мұқан оларға: "Тау дегенге таңырқансам, бұл ________ ыдыс қой", - деді.</h4>
+                    <input type="text" id="q10" class="w-full bg-black border border-gray-600 rounded px-4 py-2 text-white focus:outline-none focus:border-cinematic-gold">
+                </div>
+
+                <!-- 11. Бірнеше жауап -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">11.</span> (Бірнеше жауап) Мұқан кіреші болып қандай қалаларға барды?</h4>
+                    <div class="grid grid-cols-2 gap-2">
+                        <label class="block cursor-pointer"><input type="checkbox" name="q11" value="1" class="mr-2 text-cinematic-gold rounded bg-black">Челябинск</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q11" value="2" class="mr-2 text-cinematic-gold rounded bg-black">Омбы</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q11" value="3" class="mr-2 text-cinematic-gold rounded bg-black">Қазан</label>
+                        <label class="block cursor-pointer"><input type="checkbox" name="q11" value="4" class="mr-2 text-cinematic-gold rounded bg-black">Уфа</label>
+                    </div>
+                </div>
+
+                <!-- 12. Ақиқат-жалған -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">12.</span> (Ақиқат/Жалған) Мұқан қар күрегені үшін уәделескен 15 тиынды алмай, бас тартты.</h4>
+                    <div class="space-x-4">
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q12" value="true" class="form-radio text-cinematic-gold bg-black border-gray-600"><span class="ml-2">Ақиқат</span></label>
+                        <label class="inline-flex items-center cursor-pointer"><input type="radio" name="q12" value="false" class="form-radio text-cinematic-gold bg-black border-gray-600"><span class="ml-2">Жалған</span></label>
+                    </div>
+                </div>
+
+                <!-- 13. Сәйкестік -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-4"><span class="text-cinematic-gold">13.</span> (Сәйкестендіру) Өлшем бірліктерін мағынасына қарай сәйкестендіріңіз.</h4>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="text-gray-300">1. Кез</div>
+                        <select id="q13_1" class="bg-black border border-gray-600 rounded px-2 py-1 focus:border-cinematic-gold outline-none">
+                            <option value="">Таңдаңыз...</option>
+                            <option value="weight">400 грамға тең өлшем</option>
+                            <option value="length">Бір метрге тең ұзындық</option>
+                        </select>
+                        <div class="text-gray-300">2. Қадақ</div>
+                        <select id="q13_2" class="bg-black border border-gray-600 rounded px-2 py-1 focus:border-cinematic-gold outline-none">
+                            <option value="">Таңдаңыз...</option>
+                            <option value="weight">400 грамға тең өлшем</option>
+                            <option value="length">Бір метрге тең ұзындық</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 14. Бір жауап -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">14.</span> (Бір жауап) Полицмейстерге Мұқанды не үшін алып кетті?</h4>
+                    <div class="space-y-2">
+                        <label class="block cursor-pointer"><input type="radio" name="q14" value="1" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Қожайынмен төбелескені үшін</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q14" value="2" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Аттың өлгеніне акт жасау үшін</label>
+                        <label class="block cursor-pointer"><input type="radio" name="q14" value="3" class="mr-2 text-cinematic-gold focus:ring-cinematic-gold bg-black">Шөпті ұрлап әкелгені үшін</label>
+                    </div>
+                </div>
+
+                <!-- 15. Ашық сұрақ -->
+                <div class="bg-[#111] p-6 rounded-lg border border-white/5 epic-border">
+                    <h4 class="font-bold text-lg mb-3"><span class="text-cinematic-gold">15.</span> (Ашық сұрақ) "Буыны қатпаған бала, шойыннан құйған алыптардың ескерткіші сияқты..." Бұл сөздер арқылы автор Мұқанның қандай қасиетін дәріптейді?</h4>
+                    <textarea id="q15" rows="3" class="w-full bg-black border border-gray-600 rounded px-4 py-2 text-white focus:outline-none focus:border-cinematic-gold resize-none"></textarea>
+                </div>
+
+                <div class="text-center pt-8">
+                    <button type="button" onclick="checkAnswers()" class="bg-cinematic-gold text-cinematic-black font-bold font-cinematic text-2xl tracking-widest uppercase px-12 py-4 rounded hover:bg-yellow-600 transition shadow-[0_0_20px_rgba(205,168,90,0.4)]">
+                        Қорытындыны білу
+                    </button>
+                    <p id="resultText" class="mt-6 text-xl font-cinematic text-cinematic-gold hidden"></p>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="bg-cinematic-black border-t border-white/10 py-8 text-center text-gray-500 text-sm">
+        <p>Қ.Әбдіқадыровтың шығармасы ізімен жасалған. Ұлттық мүдде & Кинематографиялық стиль.</p>
+    </footer>
+
+    <!-- Логика (JavaScript) -->
+    <script>
+        // Дыбыс қозғалтқышы (Web Audio API арқылы синтезделген кинематографиялық дыбыстар)
+        const SoundEngine = {
+            ctx: null,
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+            },
+            play(type) {
+                if (!this.ctx) this.init();
+                if (this.ctx.state === 'suspended') this.ctx.resume();
+                
+                const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+
+                if (type === 'click') {
+                    // Қысқа шерту (hover, click)
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(300, t);
+                    osc.frequency.exponentialRampToValueAtTime(50, t + 0.05);
+                    gain.gain.setValueAtTime(0.05, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+                    osc.start(t);
+                    osc.stop(t + 0.05);
+                } else if (type === 'swoosh') {
+                    // Панель ашылғандағы төменгі гуіл
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(120, t);
+                    osc.frequency.exponentialRampToValueAtTime(40, t + 0.4);
+                    gain.gain.setValueAtTime(0.2, t);
+                    gain.gain.linearRampToValueAtTime(0, t + 0.4);
+                    osc.start(t);
+                    osc.stop(t + 0.4);
+                } else if (type === 'reveal') {
+                    // Жауап ашылғандағы сиқырлы қоңырау
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(880, t); // A5 нотасы
+                    gain.gain.setValueAtTime(0.1, t);
+                    gain.gain.exponentialRampToValueAtTime(0.01, t + 1.0);
+                    osc.start(t);
+                    osc.stop(t + 1.0);
+                } else if (type === 'success') {
+                    // Тест сәтті аяқталғандағы триумф аккорды (C Major)
+                    [261.63, 329.63, 392.00, 523.25].forEach((freq, i) => {
+                        const o = this.ctx.createOscillator();
+                        const g = this.ctx.createGain();
+                        o.connect(g);
+                        g.connect(this.ctx.destination);
+                        o.type = 'sine';
+                        o.frequency.value = freq;
+                        g.gain.setValueAtTime(0.15, t + i * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.01, t + i * 0.08 + 1.5);
+                        o.start(t + i * 0.08);
+                        o.stop(t + i * 0.08 + 1.5);
+                    });
+                }
+            }
+        };
+
+        // Дыбыстық эффектілерді батырмалар мен карталарға тіркеу
+        document.addEventListener('DOMContentLoaded', () => {
+            // Бірінші рет басқанда AudioContext іске қосылады (браузер саясаты)
+            document.body.addEventListener('click', () => SoundEngine.init(), { once: true });
+            
+            document.querySelectorAll('a, button, .flashcard, .ted-panel, .drag-item').forEach(el => {
+                el.addEventListener('mouseenter', () => SoundEngine.play('click'));
+            });
+        });
+
+        // Жауапты көрсету логикасы
+        function revealAnswer(btn, event) {
+            event.stopPropagation(); // Панельдің жабылуын болдырмау
+            const answerSection = btn.previousElementSibling;
+            answerSection.classList.remove('hidden');
+            btn.classList.add('hidden');
+            SoundEngine.play('reveal');
+        }
+
+        // TED панельдерін ауыстыру логикасы
+        function toggleTedPanel(element) {
+            SoundEngine.play('swoosh');
+            // Барлық панельдерден active класын алып тастау
+            const panels = document.querySelectorAll('.ted-panel');
+            panels.forEach(panel => {
+                if(panel !== element) {
+                    panel.classList.remove('active');
+                }
+            });
+            // Басылған панельге active класын қосу
+            element.classList.add('active');
+        }
+
+        // 7-сұрақ (Позицияны ауыстыру/Сүйреу) логикасы
+        const list = document.getElementById('sortableList');
+        let draggedItem = null;
+
+        list.addEventListener('dragstart', (e) => {
+            SoundEngine.play('click');
+            draggedItem = e.target.closest('li');
+            if(draggedItem) {
+                setTimeout(() => draggedItem.classList.add('dragging'), 0);
+            }
+        });
+
+        list.addEventListener('dragend', (e) => {
+            if(draggedItem) {
+                draggedItem.classList.remove('dragging');
+                draggedItem = null;
+            }
+        });
+
+        list.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            const afterElement = getDragAfterElement(list, e.clientY);
+            const draggable = document.querySelector('.dragging');
+            if(draggable) {
+                if (afterElement == null) {
+                    list.appendChild(draggable);
+                } else {
+                    list.insertBefore(draggable, afterElement);
+                }
+            }
+        });
+
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.drag-item:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const box = child.getBoundingClientRect();
+                const offset = y - box.top - box.height / 2;
+                if (offset < 0 && offset > closest.offset) {
+                    return { offset: offset, element: child };
+                } else {
+                    return closest;
+                }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // Тестті тексеру логикасы
+        function checkAnswers() {
+            let score = 0;
+            const maxScore = 15; // шамамен барлық сұрақтарды қамтитын ұпай
+
+            // 1. Ақиқат/Жалған (Жауап: false/Жалған - айына жалданады)
+            const q1 = document.querySelector('input[name="q1"]:checked');
+            if(q1 && q1.value === "false") score++;
+
+            // 2. Бір жауап (1)
+            const q2 = document.querySelector('input[name="q2"]:checked');
+            if(q2 && q2.value === "1") score++;
+
+            // 3. Бірнеше жауап (1, 2)
+            const q3_1 = document.querySelector('input[name="q3"][value="1"]').checked;
+            const q3_2 = document.querySelector('input[name="q3"][value="2"]').checked;
+            if(q3_1 && q3_2) score++;
+
+            // 4. Сөз қою (Мұңайтпас)
+            const q4 = document.getElementById('q4').value.trim().toLowerCase();
+            if(q4.includes("мұңайтпас") || q4.includes("мунайтпас")) score++;
+
+            // 5. Сәйкестік
+            const q5_1 = document.getElementById('q5_1').value;
+            const q5_2 = document.getElementById('q5_2').value;
+            if(q5_1 === "maslikov" && q5_2 === "mukan") score++;
+
+            // 6. Ақиқат/Жалған (Жалған, ол тышқаннан ғана қорқады)
+            const q6 = document.querySelector('input[name="q6"]:checked');
+            if(q6 && q6.value === "false") score++;
+
+            // 7. Позиция (1 -> 2 -> 3 -> 4)
+            const listItems = [...document.querySelectorAll('#sortableList li')].map(li => li.getAttribute('data-id'));
+            if(listItems.join('') === "1234") score++;
+
+            // 8. Ашық сұрақ (Тек толтырылғанын тексереміз)
+            const q8 = document.getElementById('q8').value.trim();
+            if(q8.length > 10) score++;
+
+            // 9. Бір жауап (2 - Митька)
+            const q9 = document.querySelector('input[name="q9"]:checked');
+            if(q9 && q9.value === "2") score++;
+
+            // 10. Сөз қою (шелектей-ақ)
+            const q10 = document.getElementById('q10').value.trim().toLowerCase();
+            if(q10.includes("шелек")) score++;
+
+            // 11. Бірнеше жауап (1, 3, 4)
+            const q11_1 = document.querySelector('input[name="q11"][value="1"]').checked;
+            const q11_3 = document.querySelector('input[name="q11"][value="3"]').checked;
+            const q11_4 = document.querySelector('input[name="q11"][value="4"]').checked;
+            if(q11_1 && q11_3 && q11_4) score++;
+
+            // 12. Ақиқат/Жалған (Жалған - ол ақшаны алды)
+            const q12 = document.querySelector('input[name="q12"]:checked');
+            if(q12 && q12.value === "false") score++;
+
+            // 13. Сәйкестік
+            const q13_1 = document.getElementById('q13_1').value;
+            const q13_2 = document.getElementById('q13_2').value;
+            if(q13_1 === "length" && q13_2 === "weight") score++;
+
+            // 14. Бір жауап (2 - Акт жасау үшін)
+            const q14 = document.querySelector('input[name="q14"]:checked');
+            if(q14 && q14.value === "2") score++;
+
+            // 15. Ашық сұрақ
+            const q15 = document.getElementById('q15').value.trim();
+            if(q15.length > 10) score++;
+
+            // Нәтижені шығару
+            SoundEngine.play('success');
+            const resultElement = document.getElementById('resultText');
+            resultElement.classList.remove('hidden');
+            
+            let message = "";
+            if(score === 15) message = "Керемет! Сіз нағыз білгірсіз. Мұқанның алып күшіндей рухыңыз биік болсын!";
+            else if(score >= 10) message = "Жақсы нәтиже! Сіз тарихымызды жақсы білесіз.";
+            else message = "Талпыныс жақсы! Шығарманы тағы бір мәрте оқып шығуға кеңес береміз.";
+
+            resultElement.innerHTML = `Сіздің ұпайыңыз: ${score} / ${maxScore}. <br><span class="text-white text-base mt-2 block">${message}</span>`;
+            
+            // Тегіс скролл жасау
+            resultElement.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    </script>
+</body>
+</html>
